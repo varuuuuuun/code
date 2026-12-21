@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TechJolt: tech news in one glance</title>
+<meta name="claude:search" content="A one-page tech and AI news site. Tap a teasing headline to reveal a plain explanation, and browse AI tools by what you want to do.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#14123a;--hot:#ffd23f;--link:#3d2bff;--line:#d9d7ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#100e2b;--fg:#f3f2ff;--link:#a99fff;--line:#34305f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#100e2b;--fg:#f3f2ff;--link:#a99fff;--line:#34305f;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 17px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 18px}
+h1{font-size:clamp(2.4rem,10vw,4.6rem);line-height:1;margin:0 0 8px;font-weight:800}
+h2{font-size:1.8rem;margin:40px 0 8px}
+details{border-bottom:2px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-size:1.35rem;font-weight:800;line-height:1.2}
+details[open] summary{background:var(--hot);color:#14123a;padding:10px;border-radius:6px}
+a{color:var(--link)}
+nav button{font:inherit;background:none;color:var(--fg);border:2px solid var(--line);border-radius:30px;padding:6px 14px;margin:0 6px 8px 0;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#14123a}
+:focus-visible{outline:3px solid var(--link)}
+</style>
+</head>
+<body>
+<main>
+<h1>TechJolt</h1>
+<p>Tap a headline. Get the answer in seconds. Updated 22 December 2026.</p>
+
+<h2>Today’s jolts</h2>
+<details><summary>29 million songs are getting wiped. Would you miss any?</summary><p>Tidal started removing music made entirely by AI. Almost none of those tracks were being played.</p><a href="https://anicca.co.uk/blog/2026-12-14-ai-in-marketing-management/" target="_blank" rel="noopener">Source</a></details>
+<details><summary>Users were let down. OpenAI’s reply came three weeks later.</summary><p>It launched GPT-6.3 Astra after GPT-6.2 disappointed its users.</p><a href="https://anicca.co.uk/blog/2026-12-14-ai-in-marketing-management/" target="_blank" rel="noopener">Source</a></details>
+<details><summary>Why did eBay just ban some talking toys?</summary><p>Children’s toys linked to AI chatbots can no longer be sold there. Some gave inappropriate or violent replies in tests.</p><a href="https://aiweekly.co/ai-news-today/edition/2026-12-05" target="_blank" rel="noopener">Source</a></details>
+<details><summary>Your work may have a new assistant.</summary><p>Google Cloud began rolling out the Gemini agent worldwide on 9 December. It is one AI assistant for work tasks.</p><a href="https://anicca.co.uk/blog/2026-12-14-ai-in-marketing-management/" target="_blank" rel="noopener">Source</a></details>
+
+<details><summary>Your phone’s AI just got new voices to talk with.</summary><p>Google announced Gemini Live 1 and Gemini Live Duplex 1 on 16 December.</p><a href="https://letsdatascience.com/news" target="_blank" rel="noopener">Source</a></details>
+<details><summary>Can a court tell judges how to use AI?</summary><p>Iowa’s Supreme Court did. Its new rules for court use of AI start on 1 January 2027.</p><a href="https://aiweekly.co/live" target="_blank" rel="noopener">Source</a></details>
+<details><summary>Canva swapped out its AI helper. Meet the new one.</summary><p>Cora is a new AI agent that replaces the assistant Canva launched in April 2026.</p><a href="https://futuretools.io/news?page=2" target="_blank" rel="noopener">Source</a></details>
+
+<h2>Find an AI tool</h2>
+<nav aria-label="What you want to do"></nav>
+<div id="tools"></div>
+</main>
+<script>
+const T=[
+['Study','Gemini Notebook','Ask questions about your own notes and files.','https://notebooklm.google.com'],
+['Study','Perplexity','Search that answers with sources.','https://www.perplexity.ai'],
+['Code','Claude','Explains, writes and fixes code.','https://claude.ai'],
+['Code','GitHub Copilot','Suggests code inside your editor.','https://github.com/features/copilot'],
+['Design','Canva','Make posters and slides with AI help.','https://www.canva.com'],
+['Chat','ChatGPT','General help with writing and ideas.','https://chatgpt.com']];
+const nav=document.querySelector('nav'),box=document.getElementById('tools');
+function show(c){
+ box.innerHTML=T.filter(t=>c=='All'||t[0]==c).map(t=>`<p><a href="${t[3]}" target="_blank" rel="noopener"><b>${t[1]}</b></a><br>${t[2]}</p>`).join('');
+ [...nav.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent==c));
+}
+['All','Study','Code','Design','Chat'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>show(c);nav.append(b)});
+show('All');
+</script>
+</body>
+</html>
