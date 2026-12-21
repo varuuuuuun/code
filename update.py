@@ -5,9 +5,18 @@ FEEDS = ["https://techcrunch.com/category/artificial-intelligence/feed/",
          "https://feeds.arstechnica.com/arstechnica/technology-lab"]
 URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
 
-def fetch(url, data=None, headers={}):
-    req = urllib.request.Request(url, data, {"User-Agent": "TechJolt", **headers})
-    return urllib.request.urlopen(req, timeout=90).read()
+def fetch(url, data=None, headers=None, retries=3):
+    req = urllib.request.Request(url, data=data, headers=headers or {})
+    for attempt in range(retries):
+        try:
+            return urllib.request.urlopen(req, timeout=180).read()
+        except (urllib.error.HTTPError, TimeoutError, urllib.error.URLError) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code not in (429, 500, 502, 503, 504):
+                raise
+            if attempt < retries - 1:
+                time.sleep(5 * (attempt + 1))
+            else:
+                raise
 
 items = []
 for feed in FEEDS:
