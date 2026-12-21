@@ -21,7 +21,7 @@ FEEDS = [
 
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/"
-    "models/gemini-flash-latest:generateContent"
+    "models/gemini-3.5-flash-lite:generateContent"
 )
 
 INPUT_FILE = "index.html"
