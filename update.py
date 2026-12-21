@@ -40,49 +40,48 @@ MAX_RETRIES = 4
 # HTTP REQUEST WITH RETRY HANDLING
 # --------------------------------------------------
 
-def fetch(url, data=None, headers=None, retries=MAX_RETRIES):
 
-    headers = headers or {}
+def fetch(url, data=None, headers=None, retries=5):
+
+    request = urllib.request.Request(
+        url,
+        data=data,
+        headers=headers or {},
+        method="POST" if data else "GET"
+    )
 
     for attempt in range(retries):
 
         try:
-            request = urllib.request.Request(
-                url,
-                data=data,
-                headers=headers,
-                method="POST" if data else "GET"
-            )
-
             with urllib.request.urlopen(
                 request,
-                timeout=REQUEST_TIMEOUT
+                timeout=90
             ) as response:
-
                 return response.read()
 
         except urllib.error.HTTPError as error:
 
-            # Retry only temporary server errors
+            print(f"HTTP error: {error.code}")
+
             if error.code not in (429, 500, 502, 503, 504):
                 raise
-
-            print(
-                f"HTTP {error.code}. "
-                f"Attempt {attempt + 1}/{retries}"
-            )
 
             if attempt == retries - 1:
                 raise
 
+            delay = min(10 * (2 ** attempt), 60)
+
             retry_after = error.headers.get("Retry-After")
 
-            try:
-                delay = int(retry_after) if retry_after else 5 * (2 ** attempt)
-            except ValueError:
-                delay = 5 * (2 ** attempt)
+            if retry_after and retry_after.isdigit():
+                delay = min(int(retry_after), 120)
 
-            time.sleep(min(delay, 60))
+            print(
+                f"Gemini temporarily unavailable. "
+                f"Retrying in {delay} seconds..."
+            )
+
+            time.sleep(delay)
 
         except (
             urllib.error.URLError,
@@ -91,18 +90,16 @@ def fetch(url, data=None, headers=None, retries=MAX_RETRIES):
             ConnectionError
         ) as error:
 
-            print(
-                f"Network error: {error}. "
-                f"Attempt {attempt + 1}/{retries}"
-            )
-
             if attempt == retries - 1:
                 raise
 
-            delay = min(5 * (2 ** attempt), 60)
+            delay = min(10 * (2 ** attempt), 60)
 
+            print(f"Network error: {error}")
             print(f"Retrying in {delay} seconds...")
+
             time.sleep(delay)
+
 
 
 # --------------------------------------------------
