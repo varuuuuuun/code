@@ -1,21 +1,60 @@
-name: Daily news
+
+name: Daily News Update
+
 on:
   schedule:
-    - cron: "30 0 * * *"   # 6:00 AM India time
+    # 6:00 AM IST (00:30 UTC)
+    - cron: "30 0 * * *"
+
   workflow_dispatch:
+
 permissions:
   contents: write
+
+concurrency:
+  group: daily-news-update
+  cancel-in-progress: false
+
 jobs:
   update:
+    name: Fetch and Update AI News
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 update.py
+      # 1. Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Configure Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Run news updater
+      - name: Run Python updater
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
+        run: |
+          echo "Starting daily news update..."
+          python -u update.py
+
+      # 4. Configure Git
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # 5. Commit and push changes
+      - name: Commit and push changes
+        run: |
           git add index.html
-          git diff --cached --quiet || git commit -m "Daily news update"
-          git push
+
+          if git diff --cached --quiet; then
+            echo "No changes detected. Skipping commit."
+          else
+            git commit -m "Daily AI news update"
+            git push
+            echo "Website updated successfully."
+          fi
